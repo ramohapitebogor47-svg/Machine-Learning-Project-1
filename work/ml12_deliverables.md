@@ -3,7 +3,7 @@
 ## 1. 5-Minute Demo Outline
 - **The Problem (1 min):** SEO teams waste money rewriting healthy pages. We need a way to prioritize the top 50 pages that actually need fixing.
 - **The Data & Method (1 min):** We used 78M rows of FlyRank data. We trained a Random Forest model to predict if a page's April traffic would drop, using Jan-Mar features (clicks, impressions, CTR, staleness).
-- **The "Aha!" Moment (2 mins):** We used two tests. A Time-Aware split (predicting the future for known clients) where the Model won (0.74 vs 0.64). And a Grouped-by-Client split (testing on totally unseen clients) where the Model failed (0.64) and the Baseline Rule won (0.86).
+- **The Generalization Gap (2 mins):** We used two tests. A Time-Aware split (predicting the future for known clients) where the Model won (0.74 vs 0.64). And a Grouped-by-Client split (testing on totally unseen clients) where the Model failed (0.64) and the Baseline Rule won (0.86).
 - **The Recommendation (1 min):** We built an Action Playbook. The Rule explains the "why" (Reason codes), and the Model orders the "what first". We recommend the baseline rule for new clients.
 
 ## 2. Social-Post Cut
