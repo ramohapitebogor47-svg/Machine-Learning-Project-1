@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Content Refresh Opportunity Scoring: A Validation Audit</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.6; color: #333; max-width: 800px; margin: 0 auto; padding: 2rem; }
+        h1 { font-size: 2.2rem; color: #111; border-bottom: 2px solid #eaeaea; padding-bottom: 0.5rem; }
+        h2 { font-size: 1.5rem; color: #222; margin-top: 2rem; }
+        .abstract { background-color: #f8f9fa; padding: 1.5rem; border-left: 4px solid #0066cc; margin: 2rem 0; border-radius: 4px; }
+        .highlight { background-color: #e6f3ff; padding: 0.2rem 0.4rem; border-radius: 3px; font-family: monospace; }
+        table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        .footer { margin-top: 4rem; font-size: 0.9rem; color: #666; border-top: 1px solid #eaeaea; padding-top: 1rem; }
+    </style>
+</head>
+<body>
+
+    <!-- 1. Title + Abstract -->
+    <h1>Content Refresh Opportunity Scoring: A Validation Audit</h1>
+    <p><strong>Author:</strong> Tebogo Ramohapi | <strong>Data:</strong> FlyRank Warehouse (2026)</p>
+
+    <div class="abstract">
+        <h2>1. Abstract</h2>
+        <p>Which content pages should an SEO team review and rewrite first to maximize the impact of their limited editorial resources? We analyzed 78 million rows of daily performance data from the FlyRank internship warehouse, training a Random Forest model to predict traffic declines using historical clicks, impressions, CTR, and staleness. We evaluated this model against a simple heuristic baseline using two distinct validation designs: a Time-Aware split (predicting future drops for known clients) and a Grouped-by-Client split (testing on completely unseen clients). Under the Time-Aware split, the Random Forest observed a Precision@50 of 0.74, beating the baseline's 0.64; however, under the Grouped split, the model dropped to 0.64, underperforming the baseline's robust 0.86. This reveals that while complex models can predict short-term trends for known clients, a transparent rule-based heuristic generalizes significantly better to new clients, proving that honest grouped validation is mandatory before deploying predictive models.</p>
+    </div>
+
+    <!-- 2. Introduction -->
+    <h2>2. Introduction and Problem Statement</h2>
+    <p>FlyRank manages massive amounts of digital content. A core business problem is deciding which pages are declining and prioritizing them for a content refresh. If we recommend a healthy page, the company wastes money on writer salaries and risks altering a page that was already ranking well. If we miss a declining page, the company loses potential traffic and revenue.</p>
+
+    <!-- 3. Data -->
+    <h2>3. Data</h2>
+    <p><strong>Source:</strong> The FlyRank internship warehouse on Hugging Face (78+ million daily records).</p>
+    <p><strong>Time Windows:</strong> Features are calculated from January–March 2026. The target label is calculated from April 2026. The final month (June 2026) was kept completely sealed to prevent future leakage.</p>
+    <p><strong>Exclusions:</strong> We explicitly excluded product decision flags (like <span class="highlight">health_score</span> or <span class="highlight">trend_direction</span>) from our features to prevent Data Leakage.</p>
+
+    <!-- 4. Methodology -->
+    <h2>4. Methodology</h2>
+    <p><strong>The Model:</strong> Random Forest Classifier.</p>
+    <p><strong>The Target (Label):</strong> <span class="highlight">is_declining</span>. A page is defined as declining if its April 2026 impressions dropped below its average monthly impressions from Jan–Mar 2026.</p>
+    <p><strong>The Features (4 total):</strong> <span class="highlight">past_clicks</span>, <span class="highlight">past_impr</span>, <span class="highlight">past_ctr</span>, <span class="highlight">days_stale</span>. All features are calculated strictly from historical data.</p>
+    <p><strong>Validation Design:</strong> We used a <strong>Grouped by Client Split</strong> (80% train, 20% test) to force the model to predict for completely unseen clients. We also used a <strong>Time-Aware split</strong> (Train Jan-Mar, Test April) to predict future drops for known clients.</p>
+    <p><strong>Leakage Harness:</strong> We deliberately fed the model a calculated trend percentage derived directly from the label. The model scored a fake 1.000 (100%). Removing it confirmed the honest score dropped to 0.618.</p>
+
+    <!-- 5. Results -->
+    <h2>5. Results (vs Baseline)</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Validation Design</th>
+                <th>Baseline Precision@50</th>
+                <th>Random Forest Precision@50</th>
+                <th>Winner</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Time-Aware Split (Known Clients)</td>
+                <td>0.64</td>
+                <td><strong>0.74</strong></td>
+                <td>Random Forest</td>
+            </tr>
+            <tr>
+                <td>Grouped by Client (Unseen Clients)</td>
+                <td><strong>0.86</strong></td>
+                <td>0.64</td>
+                <td>Baseline Rule</td>
+            </tr>
+        </tbody>
+    </table>
+    <p><strong>Interpretation:</strong> The drop from 0.74 to 0.64 proves the model partially memorized client-specific quirks. The baseline rule's score increased on unseen clients because its rigid logic acts as a near-perfect universal proxy for traffic decline. A complex model is not always the answer.</p>
+
+    <!-- 6. Limitations -->
+    <h2>6. Limitations and Honest Framing</h2>
+    <ul>
+        <li><strong>Observational, Not Causal:</strong> This data is observational. We cannot claim that rewriting a title <em>will cause</em> a page to recover.</li>
+        <li><strong>Proxy Labeling:</strong> A page might drop in traffic due to normal seasonality, and our model would incorrectly flag it as "declining."</li>
+        <li><strong>Missing Engagement Data:</strong> Early historical rows lack GA4 engagement data.</li>
+    </ul>
+
+    <!-- 7. Ranked Recommendations -->
+    <h2>7. Ranked Recommendations (Action Playbook)</h2>
+    <p>The final output is the <strong>Content Action Playbook</strong>—a ranked CSV queue. The Baseline Rule explains the "why", and the Model Score dictates the "what first" (the order).</p>
+    <ul>
+        <li><strong>FULL_REWRITE:</strong> Low CTR AND Stale (31-90 days).</li>
+        <li><strong>REWRITE_META:</strong> Low CTR only.</li>
+        <li><strong>CONTENT_REFRESH:</strong> Stale only.</li>
+    </ul>
+    <p><strong>The No-Go List:</strong> New pages (&lt;30 days), massive traffic spikes (&gt;20x), and "Quiet Risks" require human review before action.</p>
+
+    <!-- 8. Reproducibility -->
+    <h2>8. Reproducibility</h2>
+    <p>The code, notebooks, data pipelines, and exact random seeds are available in the public GitHub repository. Anyone can inspect the work and rerun the notebooks to reproduce the exact results shown in this paper.</p>
+
+    <!-- 9. Acknowledgements -->
+    <div class="footer">
+        <h2>9. Acknowledgements & Data Credit</h2>
+        <p>Built on the FlyRank ML Internship dataset. Credits to <a href="https://flyrank.ai">FlyRank.ai</a> for providing the data and infrastructure for this research.</p>
+    </div>
+
+</body>
+</html>
