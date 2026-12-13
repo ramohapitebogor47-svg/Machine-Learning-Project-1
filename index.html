@@ -100,6 +100,27 @@
         <h2>9. Acknowledgements & Data Credit</h2>
         <p>Built on the FlyRank ML Internship dataset. Credits to <a href="https://flyrank.ai">FlyRank.ai</a> for providing the data and infrastructure for this research.</p>
     </div>
+    <div class="footer">
+    <h2>ML-12: Shareable Cuts</h2>
+    
+    <h3> Demo Outline</h3>
+    <ul>
+        <li><strong>The Problem:</strong> SEO teams waste money rewriting healthy pages. We need a way to prioritize the top 50 pages that actually need fixing.</li>
+        <li><strong>The Method:</strong> We trained a Random Forest on 78M rows of FlyRank data to predict April traffic drops using Jan-Mar features.</li>
+        <li><strong>The Generalization Gap:</strong> The model won on a Time-Aware split (0.74 vs 0.64). But on unseen clients, the model failed (0.64) and the Baseline Rule won (0.86).</li>
+        <li><strong>The Recommendation:</strong> The Rule explains the "why", the Model orders the "what first". We recommend the baseline rule for new clients.</li>
+    </ul>
+
+    <h3>Social Post</h3>
+    <p><em>Does a complex ML model always beat a simple rule? I just finished my FlyRank ML Internship capstone to find out. I trained a Random Forest on 78 million rows of search data to predict content decline. Under a standard time-split, the model beat my baseline rule (0.74 vs 0.64). But when I tested it on completely unseen clients, the model dropped to 0.64, while the simple "Low CTR + Stale" rule held strong at 0.86. Lesson: Complex models memorize client quirks. Transparent rules generalize. Always use grouped validation! Read the full paper here: <a href="https://ramohapitebogor47-svg.github.io/Machine-Learning-Project-1/">Link</a></em></p>
+
+    <h3> Executive Summary</h3>
+    <ol>
+        <li>I built a Content Action Playbook that combines a Random Forest model with a baseline heuristic rule to prioritize which SEO pages need rewriting first.</li>
+        <li>I trained the model on 78 million rows of daily performance data, using strict grouped-by-client validation to ensure it generalized to new clients without data leakage.</li>
+        <li>The project showed that while the ML model predicted future drops for known clients (0.74 Precision@50), the simple baseline rule was far more robust on unseen clients (0.86), proving that complex ML isn't always the answer.</li>
+    </ol>
+</div>
 
 </body>
 </html>
